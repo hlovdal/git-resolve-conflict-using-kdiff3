@@ -124,6 +124,19 @@ sub any_files_modified {
 	return $ret;
 }
 
+sub any_files_modified_in_worktree {
+	my $ret = 0;
+	open(PIPE, 'git status --porcelain |');
+	foreach my $line (<PIPE>) {
+		if ($line =~ /^.[MTDRC]/) {
+			$ret = 1;
+			last;
+		}
+	}
+	close(PIPE);
+	return $ret;
+}
+
 sub prompt {
 	my $display_prompt = shift @_;
 	my $chars = shift @_;
@@ -186,6 +199,12 @@ sub print_continue_commands {
 	if (any_files_staged()) {
 		print "git diff --cached\n\n";
 	}
+
+	if (any_files_modified_in_worktree()) {
+		print colored("Finish unstaging changes.\n", 'yellow' );
+		return;
+	}
+
 	if (rebase_ongoing($git_dir)) {
 		if (any_files_modified()) {
 			print "git rebase --continue\n";

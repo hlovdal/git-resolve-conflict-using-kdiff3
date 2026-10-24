@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Stop right away if there are remaining conflicts.
+- Abort early if there is any unstaged files.
 
 ### Deprecated
 
