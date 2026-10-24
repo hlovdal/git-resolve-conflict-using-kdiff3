@@ -29,20 +29,20 @@ $ git init
 Initialized empty Git repository in C:/Temp/test/.git/
 $ touch .gitignore
 $ git add .gitignore
-$ git ci -m .gitignore
+$ git commit -m .gitignore
 [main (root-commit) 7a3154e] .gitignore
  1 file changed, 0 insertions(+), 0 deletions(-)
  create mode 100644 .gitignore
 $ echo '*.bak' >> .gitignore
 $ git add .gitignore
-$ git ci -m "Ignore *.bak"
+$ git commit -m "Ignore *.bak"
 [main 61ce3cc] Ignore *.bak
  1 file changed, 1 insertion(+)
 $ git checkout -b testbranch HEAD^
 Switched to a new branch 'testbranch'
 $ (echo '#Ignore backup files'; echo '*.bak' ) >> .gitignore
 $ git add .gitignore
-$ git ci -m "Ignore backup files"
+$ git commit -m "Ignore backup files"
 [testbranch 877d160] Ignore backup files
  1 file changed, 2 insertions(+)
 $ git rebase main testbranch
