@@ -34,7 +34,7 @@ use String::ShellQuote;
 
 my $terminal_width = 80;
 
-# http://stackoverflow.com/a/823638/23118
+# https://stackoverflow.com/a/823638/23118
 if  (eval {require Term::ReadKey;1;}) {
 	#module loaded
 	Term::ReadKey->import();
@@ -232,7 +232,7 @@ foreach my $file (@unmerged_files) {
 	my $file_added_on_only_one_branch = 0;
 	my $file_removed = 0;
 
-	# http://gitster.livejournal.com/25801.html
+	# https://gitster.livejournal.com/25801.html
 	if (defined $one{$file} && defined $two{$file} && defined $three{$file}) {
 		my $msg = "Modified on both branches\n";
 		print colored($msg, 'yellow' );
