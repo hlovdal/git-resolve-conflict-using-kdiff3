@@ -111,7 +111,7 @@ sub any_files_unmerged {
 	return $count > 0;
 }
 
-sub any_files_modified {
+sub any_files_modified_in_staging {
 	my $ret = 0;
 	open(PIPE, 'git status --porcelain |');
 	foreach my $line (<PIPE>) {
@@ -205,18 +205,19 @@ sub print_continue_commands {
 		return;
 	}
 
+	my $continue_or_skip = any_files_modified_in_staging() ? "continue" : "skip";
 	if (rebase_ongoing($git_dir)) {
-		if (any_files_modified()) {
-			print "git rebase --continue\n";
-		} else {
-			print "git rebase --skip\n";
-		}
+		print "git rebase --$continue_or_skip\n";
 	} elsif (imerge_ongoing($git_dir)) {
 		print "git imerge continue\n";
 	} elsif (cherry_pick_ongoing($git_dir)) {
-		print "git commit\n";
+		print "git cherry-pick --$continue_or_skip\n";
 	} elsif (merge_ongoing($git_dir)) {
-		print "git commit\n";
+		if (any_files_modified_in_staging()) {
+			print "git merge --continue\n";
+		} else {
+			print "How did you end up here with merge started but no modified files?\n";
+		}
 	}
 	print "\n\n";
 }

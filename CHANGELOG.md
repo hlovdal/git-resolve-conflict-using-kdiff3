@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fix test for detecting cached files.
+- Fix continue/skip behaviour. Due to the old age of this script some
+  commands did not have `--continue` support when it was originally
+  written. All command should now support `--continue` or `--skip`.
 
 ### Security
 
