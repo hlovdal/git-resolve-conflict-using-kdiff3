@@ -171,11 +171,16 @@ sub git_add_file_from_blob {
 
 sub rebase_ongoing {
 	my $git_dir = shift;
+	return 0 if am_ongoing($git_dir);
 	return (-d "$git_dir/rebase-merge" || -d "$git_dir/rebase-apply");
 }
 sub merge_ongoing {
 	my $git_dir = shift;
 	return (-f "$git_dir/MERGE_HEAD");
+}
+sub am_ongoing {
+	my $git_dir = shift;
+	return (-f "$git_dir/rebase-apply/applying");
 }
 sub cherry_pick_ongoing {
 	my $git_dir = shift;
@@ -210,6 +215,8 @@ sub print_continue_commands {
 		print "git rebase --$continue_or_skip\n";
 	} elsif (imerge_ongoing($git_dir)) {
 		print "git imerge continue\n";
+	} elsif (am_ongoing($git_dir)) {
+		print "git am --$continue_or_skip\n";
 	} elsif (cherry_pick_ongoing($git_dir)) {
 		print "git cherry-pick --$continue_or_skip\n";
 	} elsif (merge_ongoing($git_dir)) {
@@ -226,6 +233,7 @@ sub operation_ongoing {
 	my $git_dir = shift;
 	return 1 if rebase_ongoing($git_dir);
 	return 1 if imerge_ongoing($git_dir);
+	return 1 if am_ongoing($git_dir);
 	return 1 if cherry_pick_ongoing($git_dir);
 	return 1 if merge_ongoing($git_dir);
 	return 0;

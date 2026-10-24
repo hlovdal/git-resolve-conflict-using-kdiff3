@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `git am --3way` support.
+
 ### Changed
 
 - Stop right away if there are remaining conflicts.
