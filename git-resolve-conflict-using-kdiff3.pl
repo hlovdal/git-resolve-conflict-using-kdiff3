@@ -169,7 +169,9 @@ sub print_continue_commands {
 		}
 	} elsif (imerge_ongoing($git_dir)) {
 		print "git imerge continue\n";
-	} elsif (cherry_pick_ongoing($git_dir) || merge_ongoing($git_dir)) {
+	} elsif (cherry_pick_ongoing($git_dir)) {
+		print "git commit\n";
+	} elsif (merge_ongoing($git_dir)) {
 		print "git commit\n";
 	}
 	print "\n\n";
@@ -179,7 +181,8 @@ sub operation_ongoing {
 	my $git_dir = shift;
 	return 1 if rebase_ongoing($git_dir);
 	return 1 if imerge_ongoing($git_dir);
-	return 1 if (cherry_pick_ongoing($git_dir) || merge_ongoing($git_dir));
+	return 1 if cherry_pick_ongoing($git_dir);
+	return 1 if merge_ongoing($git_dir);
 	return 0;
 }
 
