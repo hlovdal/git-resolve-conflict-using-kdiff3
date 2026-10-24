@@ -90,6 +90,19 @@ sub find_unmerged_files {
 	return keys %tmp;
 }
 
+sub any_files_staged {
+	my $ret = 0;
+	open(PIPE, 'git status --porcelain |');
+	foreach my $line (<PIPE>) {
+		if ($line =~ /^[MTADRC]/) {
+			$ret = 1;
+			last;
+		}
+	}
+	close(PIPE);
+	return $ret;
+}
+
 sub any_files_unmerged {
 	my $count = 0;
 	open(PIPE, 'git ls-files --unmerged |');
@@ -170,7 +183,7 @@ sub print_continue_commands {
 	}
 
 	print "Command(s) suggested to continue:\n\n\n";
-	if (any_files_modified()) {
+	if (any_files_staged()) {
 		print "git diff --cached\n\n";
 	}
 	if (rebase_ongoing($git_dir)) {
