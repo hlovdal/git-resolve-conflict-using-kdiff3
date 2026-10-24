@@ -90,6 +90,14 @@ sub find_unmerged_files {
 	return keys %tmp;
 }
 
+sub any_files_unmerged {
+	my $count = 0;
+	open(PIPE, 'git ls-files --unmerged |');
+	$count++ while <PIPE>;
+	close(PIPE);
+	return $count > 0;
+}
+
 sub any_files_modified {
 	my $ret = 0;
 	open(PIPE, 'git status --porcelain |');
@@ -156,6 +164,10 @@ sub imerge_ongoing {
 sub print_continue_commands {
 	my $git_dir = shift;
 	system("git", "status");
+	if (any_files_unmerged()) {
+		print colored("Resolve remaining conflicts.\n", 'yellow' );
+		return;
+	}
 
 	print "Command(s) suggested to continue:\n\n\n";
 	if (any_files_modified()) {
