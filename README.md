@@ -1,7 +1,7 @@
 
 # What is this?
 
-This is a script that will launch [KDiff3](http://kdiff3.sourceforge.net/) with
+This is a script that will launch [KDiff3](https://kdiff3.sourceforge.net/) with
 a 3-way merge view to resolve the conflicts.
 
 ## Benefits
@@ -29,20 +29,20 @@ $ git init
 Initialized empty Git repository in C:/Temp/test/.git/
 $ touch .gitignore
 $ git add .gitignore
-$ git ci -m .gitignore
+$ git commit -m .gitignore
 [main (root-commit) 7a3154e] .gitignore
  1 file changed, 0 insertions(+), 0 deletions(-)
  create mode 100644 .gitignore
 $ echo '*.bak' >> .gitignore
 $ git add .gitignore
-$ git ci -m "Ignore *.bak"
+$ git commit -m "Ignore *.bak"
 [main 61ce3cc] Ignore *.bak
  1 file changed, 1 insertion(+)
 $ git checkout -b testbranch HEAD^
 Switched to a new branch 'testbranch'
 $ (echo '#Ignore backup files'; echo '*.bak' ) >> .gitignore
 $ git add .gitignore
-$ git ci -m "Ignore backup files"
+$ git commit -m "Ignore backup files"
 [testbranch 877d160] Ignore backup files
  1 file changed, 2 insertions(+)
 $ git rebase main testbranch
@@ -89,7 +89,7 @@ With all conflicts resolved, you can run `git rebase --continue`.
 This script has the following external dependencies:
 
 * perl (which you will already have when using git)
-* KDiff3
+* [KDiff3](https://kdiff3.sourceforge.net/)
 
 If you want to run the script directly from a clone of this repository,
 you can do so:
