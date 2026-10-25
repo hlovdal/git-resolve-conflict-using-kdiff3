@@ -16,7 +16,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-my $version = "0.1.0";
+my $version = "0.1.3";
 
 use warnings;
 use strict;
@@ -34,7 +34,7 @@ use String::ShellQuote;
 
 my $terminal_width = 80;
 
-# http://stackoverflow.com/a/823638/23118
+# https://stackoverflow.com/a/823638/23118
 if  (eval {require Term::ReadKey;1;}) {
 	#module loaded
 	Term::ReadKey->import();
@@ -90,11 +90,45 @@ sub find_unmerged_files {
 	return keys %tmp;
 }
 
-sub any_files_modified {
+sub any_files_staged {
+	my $ret = 0;
+	open(PIPE, 'git status --porcelain |');
+	foreach my $line (<PIPE>) {
+		if ($line =~ /^[MTADRC]/) {
+			$ret = 1;
+			last;
+		}
+	}
+	close(PIPE);
+	return $ret;
+}
+
+sub any_files_unmerged {
+	my $count = 0;
+	open(PIPE, 'git ls-files --unmerged |');
+	$count++ while <PIPE>;
+	close(PIPE);
+	return $count > 0;
+}
+
+sub any_files_modified_in_staging {
 	my $ret = 0;
 	open(PIPE, 'git status --porcelain |');
 	foreach my $line (<PIPE>) {
 		if ($line =~ /^[MUDA]/) {
+			$ret = 1;
+			last;
+		}
+	}
+	close(PIPE);
+	return $ret;
+}
+
+sub any_files_modified_in_worktree {
+	my $ret = 0;
+	open(PIPE, 'git status --porcelain |');
+	foreach my $line (<PIPE>) {
+		if ($line =~ /^.[MTDRC]/) {
 			$ret = 1;
 			last;
 		}
@@ -137,11 +171,16 @@ sub git_add_file_from_blob {
 
 sub rebase_ongoing {
 	my $git_dir = shift;
+	return 0 if am_ongoing($git_dir);
 	return (-d "$git_dir/rebase-merge" || -d "$git_dir/rebase-apply");
 }
 sub merge_ongoing {
 	my $git_dir = shift;
 	return (-f "$git_dir/MERGE_HEAD");
+}
+sub am_ongoing {
+	my $git_dir = shift;
+	return (-f "$git_dir/rebase-apply/applying");
 }
 sub cherry_pick_ongoing {
 	my $git_dir = shift;
@@ -156,21 +195,36 @@ sub imerge_ongoing {
 sub print_continue_commands {
 	my $git_dir = shift;
 	system("git", "status");
+	if (any_files_unmerged()) {
+		print colored("Resolve remaining conflicts.\n", 'yellow' );
+		return;
+	}
 
 	print "Command(s) suggested to continue:\n\n\n";
-	if (any_files_modified()) {
+	if (any_files_staged()) {
 		print "git diff --cached\n\n";
 	}
+
+	if (any_files_modified_in_worktree()) {
+		print colored("Finish unstaging changes.\n", 'yellow' );
+		return;
+	}
+
+	my $continue_or_skip = any_files_modified_in_staging() ? "continue" : "skip";
 	if (rebase_ongoing($git_dir)) {
-		if (any_files_modified()) {
-			print "git rebase --continue\n";
-		} else {
-			print "git rebase --skip\n";
-		}
+		print "git rebase --$continue_or_skip\n";
 	} elsif (imerge_ongoing($git_dir)) {
 		print "git imerge continue\n";
-	} elsif (cherry_pick_ongoing($git_dir) || merge_ongoing($git_dir)) {
-		print "git commit\n";
+	} elsif (am_ongoing($git_dir)) {
+		print "git am --$continue_or_skip\n";
+	} elsif (cherry_pick_ongoing($git_dir)) {
+		print "git cherry-pick --$continue_or_skip\n";
+	} elsif (merge_ongoing($git_dir)) {
+		if (any_files_modified_in_staging()) {
+			print "git merge --continue\n";
+		} else {
+			print "How did you end up here with merge started but no modified files?\n";
+		}
 	}
 	print "\n\n";
 }
@@ -179,7 +233,9 @@ sub operation_ongoing {
 	my $git_dir = shift;
 	return 1 if rebase_ongoing($git_dir);
 	return 1 if imerge_ongoing($git_dir);
-	return 1 if (cherry_pick_ongoing($git_dir) || merge_ongoing($git_dir));
+	return 1 if am_ongoing($git_dir);
+	return 1 if cherry_pick_ongoing($git_dir);
+	return 1 if merge_ongoing($git_dir);
 	return 0;
 }
 
@@ -232,7 +288,7 @@ foreach my $file (@unmerged_files) {
 	my $file_added_on_only_one_branch = 0;
 	my $file_removed = 0;
 
-	# http://gitster.livejournal.com/25801.html
+	# https://gitster.livejournal.com/25801.html
 	if (defined $one{$file} && defined $two{$file} && defined $three{$file}) {
 		my $msg = "Modified on both branches\n";
 		print colored($msg, 'yellow' );
