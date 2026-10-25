@@ -9,12 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add `git am --3way` support.
-
 ### Changed
-
-- Stop right away if there are remaining conflicts.
-- Abort early if there is any unstaged files.
 
 ### Deprecated
 
@@ -22,12 +17,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+### Security
+
+## [0.1.3] - 2026-10-25
+
+### Added
+
+- Add `git am --3way` support.
+
+### Changed
+
+- Stop right away if there are remaining conflicts.
+- Abort early if there is any unstaged files.
+
+### Fixed
+
 - Fix test for detecting cached files.
 - Fix continue/skip behaviour. Due to the old age of this script some
   commands did not have `--continue` support when it was originally
   written. All command should now support `--continue` or `--skip`.
-
-### Security
 
 ## [0.1.2] - 2022-12-01
 

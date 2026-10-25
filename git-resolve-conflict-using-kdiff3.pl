@@ -16,7 +16,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-my $version = "0.1.0";
+my $version = "0.1.3";
 
 use warnings;
 use strict;
