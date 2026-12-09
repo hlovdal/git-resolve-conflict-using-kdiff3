@@ -390,7 +390,7 @@ foreach my $file (@unmerged_files) {
 	push @input_files, blob2file($file, $one{$file}  ) if defined $one{$file};
 	push @input_files, blob2file($file, $two{$file}  ) if defined $two{$file};
 	push @input_files, blob2file($file, $three{$file}) if defined $three{$file};
-	system("kdiff3", "-o", "$file.merged", @input_files);
+	system("kdiff3", "--cs", "CreateBakFiles=0", "-o", "$file.merged", @input_files);
 	unlink(@input_files);
 
 	$input = prompt("Update " . colored($file, 'green' ) . " with merge result?", "YyNnQq", "y");
