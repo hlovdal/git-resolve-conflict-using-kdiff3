@@ -11,8 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Launch KDiff3 so that it does not create `*.merged.orig` files.
-
 ### Deprecated
 
 ### Removed
@@ -20,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Security
+
+## [0.1.4] - 2026-12-09
+
+### Changed
+
+- Launch KDiff3 so that it does not create `*.merged.orig` files.
 
 ## [0.1.3] - 2026-10-25
 
