@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Launch KDiff3 so that it does not create `*.merged.orig` files.
+
 ### Deprecated
 
 ### Removed
